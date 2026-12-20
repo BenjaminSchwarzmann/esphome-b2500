@@ -249,7 +249,7 @@ async def b2500_set_wifi(config, action_id, template_arg, args):
     cv.Schema(
         {
             cv.Required(CONF_ID): cv.use_id(B2500ComponentBase),
-            cv.Optional(CONF_SSL, default=False): cv.boolean,
+            cv.Optional(CONF_SSL, default=False): cv.templatable(cv.boolean),
             cv.Required(CONF_HOST): cv.templatable(cv.string),
             cv.Required(CONF_PORT): cv.templatable(cv.int_),
             cv.Required(CONF_USERNAME): cv.templatable(cv.string),
@@ -261,7 +261,8 @@ async def b2500_set_wifi(config, action_id, template_arg, args):
 async def b2500_set_mqtt(config, action_id, template_arg, args):
     var = cg.new_Pvariable(action_id, template_arg)
     await cg.register_parented(var, config[CONF_ID])
-    cg.add(var.set_ssl(config[CONF_SSL]))
+    template_ = await cg.templatable(config[CONF_SSL], args, bool)
+    cg.add(var.set_ssl(template_))
     cg.add(var.set_host(await cg.templatable(
         config[CONF_HOST],
         args,
