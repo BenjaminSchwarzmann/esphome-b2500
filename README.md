@@ -19,7 +19,8 @@ When using these boards, set the following options:
 
 ### Creating a Configuration File
 
-1. Visit https://tomquist.github.io/esphome-b2500/
+1. Visit https://benjaminschwarzmann.github.io/esphome-b2500/
+   or original one (before January 2025) https://tomquist.github.io/esphome-b2500/
 2. Fill out the form with your desired configuration settings. The default values are provided for convenience.
 3. Once you have filled out the form, the configuration will be automatically generated and displayed.
 4. You can download the YAML configuration file by clicking the "Download YAML" button. This configuration can directly be used to build an ESPHome image, e.g. through the Home Assistant ESPHome Addon. Alternatively you can directly build an image for your ESP32 and flash it via the ESPHome web flasher. Read the following section for detailed instructions.
