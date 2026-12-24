@@ -327,7 +327,7 @@ ${build ? `- Build: [${build}]\n` : ''}
 **Configuration**\n
 \`\`\`json\n${JSON.stringify(redactedConfig, null, 2)}\n\`\`\`\n
 `;
-  return `https://github.com/tomquist/esphome-b2500/issues/new?body=${encodeURIComponent(body)}`;
+  return `https://github.com/BenjaminSchwarzmann/esphome-b2500/issues/new?body=${encodeURIComponent(body)}`;
 };
 
 export const generatePassword = () => {
