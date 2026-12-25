@@ -42,7 +42,7 @@ const ConfigForm: React.FC<ConfigFormProps> = ({
       const { name, value, type, checked } = e.target;
       onFormChange({
         ...formValues,
-        [name]: type === 'checkbox' ? checked : value,
+        [name]: type === 'checkbox' ? checked : type === 'number' ? Number(value) : value,
       });
     },
     [formValues, onFormChange]
@@ -186,6 +186,20 @@ const ConfigForm: React.FC<ConfigFormProps> = ({
         required
         helperText="This is the name sent to the frontend. It is used by Home Assistant as the integration name, device name, and is automatically prefixed to entities where necessary."
         error={friendlyNameInvalid}
+      />
+
+      <TextField
+        label="Start Device ID"
+        name="device_id_start"
+        type="number"
+        value={formValues.device_id_start}
+        onChange={handleInputChange}
+        inputProps={{ min: 1, step: 1 }}
+        fullWidth
+        margin="normal"
+        required
+        helperText="Starting number used for generated B2500 device and BLE client IDs. Each additional storage increments this number."
+        error={!Number.isInteger(formValues.device_id_start) || formValues.device_id_start < 1}
       />
 
       <Typography
