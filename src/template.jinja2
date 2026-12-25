@@ -60,7 +60,7 @@
             {%- endfor %}){% endmacro %}
 {%- macro yaml_string(value) %}{% set escaped_value = value | replace('\\', '\\\\') | replace('"', '\\"') %}{{ escaped_value }}{% endmacro %}
 {%- macro yaml_lambda_string(value) %}{% set escaped_value = yaml_string(value) | replace('#', '\\#') %}{{ escaped_value }}{% endmacro %}
-{%- macro sensor_prefix(loopindex, storage) %}B2500 - {{ device_id_start + loopindex - 1 }} - {{ yaml_string(storage.name) }}:{% endmacro %}
+{%- macro sensor_prefix(loopindex, storage, start_id) %}B2500 - {{ start_id + loopindex - 1 }} - {{ yaml_string(storage.name) }}:{% endmacro %}
 {%- set hasV1 = false %}
 {%- set hasV2 = false %}
 {% for storage in storages %}
@@ -433,7 +433,7 @@ button:
 {%- for storage in storages %}
   - platform: template
     id: b2500_button_reboot_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Reboot B2500"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Reboot B2500"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/reboot/set"
     on_press:
       then:
@@ -446,7 +446,7 @@ button:
 
   - platform: template
     id: b2500_button_factory_settings_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Reset to Factory Settings"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Reset to Factory Settings"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/factory_settings/set"
     disabled_by_default: True
     on_press:
@@ -461,7 +461,7 @@ button:
 {%- if enable_set_wifi %}
   - platform: template
     id: b2500_button_set_wifi{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Set Wifi SSID / Password"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Set Wifi SSID / Password"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/wifi/set"
     disabled_by_default: True
     on_press:
@@ -477,7 +477,7 @@ button:
 {%- if enable_experimental_commands %}
   - platform: template
     id: b2500_experimental_get_wifi_info_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Experimental Get SSID / Signal"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Experimental Get SSID / Signal"
     disabled_by_default: True
     on_press:
       then:
@@ -490,7 +490,7 @@ button:
   - platform: template
     id: b2500_button_experimental_fc41d_qblenotify_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/experimental/notify/set"
-    name: "{{ sensor_prefix(loop.index, storage) }} Experimental Enable FC41D QBLENOTIFY - ON"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Experimental Enable FC41D QBLENOTIFY - ON"
     disabled_by_default: True
     on_press:
       then:
@@ -505,7 +505,7 @@ button:
 {%- if enable_cmd30 %}
   - platform: template
     id: b2500_button_experimental_cmd30_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Experimental Send CMD30"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Experimental Send CMD30"
     disabled_by_default: True
     on_press:
       then:
@@ -519,7 +519,7 @@ button:
   - platform: template
     id: b2500_button_experimental_cmd1e_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/experimental/cmd1e/set"
-    name: "{{ sensor_prefix(loop.index, storage) }} Experimental Send CMD1E"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Experimental Send CMD1E"
     disabled_by_default: True
     on_press:
       then:
@@ -532,7 +532,7 @@ button:
   - platform: template
     id: b2500_button_experimental_cmd11_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/experimental/cmd11/set"
-    name: "{{ sensor_prefix(loop.index, storage) }} Experimental Send CMD11"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Experimental Send CMD11"
     disabled_by_default: True
     on_press:
       then:
@@ -547,7 +547,7 @@ button:
   - platform: template
     id: b2500_button_set_mqtt_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/mqtt/set"
-    name: "{{ sensor_prefix(loop.index, storage) }} Set MQTT to {{ mqtt_broker }}"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Set MQTT to {{ mqtt_broker }}"
     disabled_by_default: True
     on_press:
       then:
@@ -617,7 +617,7 @@ number:
 {%- for storage in storages %}
 {%- if storage.version == 1 %}
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Discharge Threshold"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Discharge Threshold"
     id: b2500_battery_discharge_threshold_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/discharge_threshold"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/discharge_threshold/set"
@@ -633,7 +633,7 @@ number:
           discharge: !lambda return x;
 {%- endif %}
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Depth of Discharge"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Depth of Discharge"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/dod"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/dod/set"
     id: b2500_battery_dod_{{ device_id_start + loop.index - 1 }}
@@ -706,7 +706,7 @@ switch:
 {%- for storage in storages %}
   - platform: ble_client
     ble_client_id: b2500_ble_client_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Bluetooth Enabled"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Bluetooth Enabled"
     id: b2500_bluetooth_enabled_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/bluetooth/enabled"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/bluetooth/enabled/set"
@@ -775,7 +775,7 @@ switch:
 {%- if storage.version == 1 %}
   - platform: template
     id: b2500_pv2_passthrough_enabled_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} PV2 Passthrough Enabled"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} PV2 Passthrough Enabled"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/passthrough"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/passthrough/set"
     optimistic: True
@@ -795,7 +795,7 @@ switch:
 {%- elif storage.version >= 2 %}
   - platform: template
     id: b2500_device_loadfirst_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} LoadFirst"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} LoadFirst"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/loadfirst"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/loadfirst/set"
     optimistic: True
@@ -816,7 +816,7 @@ switch:
 {%- if enable_timer_query %}
   - platform: template
     id: b2500_smartmeter_enabled_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} SmartMeter Enabled"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} SmartMeter Enabled"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/enabled"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/enabled/set"
     optimistic: True
@@ -902,57 +902,57 @@ switch:
 text_sensor:
 {%- for storage in storages %}
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Generation"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Generation"
     id: b2500_device_generation_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/generation"
     icon: mdi:devices
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Name"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Name"
     id: b2500_device_name_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/name"
     icon: mdi:devices
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Device Type"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Device Type"
     id: b2500_device_type_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/type"
     icon: mdi:devices
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Device ID"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Device ID"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/id"
     id: b2500_device_id_{{ device_id_start + loop.index - 1 }}
     icon: mdi:identifier
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} MAC Address"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} MAC Address"
     id: b2500_device_ble_mac_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/ble_mac"
     icon: mdi:network
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Wifi SSID"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Wifi SSID"
     id: b2500_device_wifi_ssid_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/wifi_ssid"
     icon: mdi:wifi
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} FC41D-Firmware"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} FC41D-Firmware"
     id: b2500_device_fc41d_fw_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/fc41d_fw"
     icon: mdi:chip
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Scene"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Scene"
     id: b2500_device_scene_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/scene"
     icon: mdi:theme-light-dark
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Region"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Region"
     id: b2500_device_region_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/region"
     icon: mdi:earth
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Last Response"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Last Response"
     id: b2500_device_last_response_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/last_response"
     icon: mdi:update
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Device Mode"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Device Mode"
     id: b2500_device_mode_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/mode"
     icon: mdi:cogs
@@ -961,74 +961,74 @@ text_sensor:
 binary_sensor:
 {%- for storage in storages %}
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} PV 1 - Active"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} PV 1 - Active"
     id: b2500_pv1_active_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv1/active"
     icon: mdi:solar-power
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} PV 2 - Active"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} PV 2 - Active"
     id: b2500_pv2_active_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/active"
     icon: mdi:solar-power
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} PV 1 - Transparent"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} PV 1 - Transparent"
     id: b2500_pv1_transparent_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv1/transparent"
     icon: mdi:transit-connection-variant
 
   - platform: template    
-    name: "{{ sensor_prefix(loop.index, storage) }} PV 2 - Transparent"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} PV 2 - Transparent"
     id: b2500_pv2_transparent_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/transparent"
     icon: mdi:transit-connection-variant
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Wifi Connected"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Wifi Connected"
     id: b2500_device_wifi_ok_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/wifi_ok"
     icon: mdi:wifi
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} MQTT Connected"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} MQTT Connected"
     id: b2500_device_mqtt_ok_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/mqtt_ok"
     icon: mdi:cloud
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} BLE Connected"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} BLE Connected"
     id: b2500_device_ble_ok_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/ble_ok"
     icon: mdi:bluetooth
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Out 1 - Active"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Out 1 - Active"
     id: b2500_power1_active_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power1/active"
     icon: mdi:power-plug-battery
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Out 2 - Active"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Out 2 - Active"
     id: b2500_power2_active_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power2/active"
     icon: mdi:power-plug-battery
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Extension 1 connected"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Extension 1 connected"
     id: b2500_extern1_connected_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/extern1/connected"
     icon: mdi:battery-plus
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Extension 2 connected"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Extension 2 connected"
     id: b2500_extern2_connected_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/extern2/connected"
     icon: mdi:battery-plus
 
   {%- if storage.version >= 2 %}
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} SmartMeter Connected"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} SmartMeter Connected"
     id: b2500_smartmeter_connected_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/connected"
     icon: mdi:meter-electric
@@ -1110,7 +1110,7 @@ sensor:
   
 {%- for storage in storages %}
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} In 1 - Power"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} In 1 - Power"
     id: b2500_in1_power_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv1/power"
     accuracy_decimals: 0
@@ -1119,7 +1119,7 @@ sensor:
     icon: mdi:solar-power
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} In 2 - Power"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} In 2 - Power"
     id: b2500_in2_power_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/power"
     accuracy_decimals: 0
@@ -1128,7 +1128,7 @@ sensor:
     icon: mdi:solar-power
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Total Power In"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Total Power In"
     id: b2500_total_power_in_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv/power"
     accuracy_decimals: 0
@@ -1136,7 +1136,7 @@ sensor:
     device_class: power
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Out 1 - Power"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Out 1 - Power"
     id: b2500_out1_power_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power1/power"
     accuracy_decimals: 0
@@ -1144,7 +1144,7 @@ sensor:
     device_class: power
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Out 2 - Power"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Out 2 - Power"
     id: b2500_out2_power_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power2/power"
     accuracy_decimals: 0
@@ -1152,7 +1152,7 @@ sensor:
     device_class: power
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Total Power Out"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Total Power Out"
     id: b2500_total_power_out_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power/power"
     accuracy_decimals: 0
@@ -1160,7 +1160,7 @@ sensor:
     device_class: power
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Battery Level"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Battery Level"
     id: b2500_battery_remaining_percent_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/remaining_percent"
     accuracy_decimals: 0
@@ -1172,7 +1172,7 @@ sensor:
 {%- endif %}
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Battery Capacity"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Battery Capacity"
     id: b2500_battery_remaining_capacity_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/remaining_capacity"
     accuracy_decimals: 0
@@ -1180,14 +1180,14 @@ sensor:
     device_class: energy
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Device Firmware Version"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Device Firmware Version"
     id: b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/fw_version"
     accuracy_decimals: 2
     icon: mdi:chip
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Temperature 1"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Temperature 1"
     id: b2500_device_temperature1_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/temp1"
     accuracy_decimals: 0
@@ -1196,7 +1196,7 @@ sensor:
     icon: mdi:thermometer
 
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Temperature 2"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Temperature 2"
     id: b2500_device_temperature2_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/temp2"
     accuracy_decimals: 0
@@ -1205,7 +1205,7 @@ sensor:
     icon: mdi:thermometer
   {%- if storage.version >= 2 %}
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Smartmeter Power Out"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Smartmeter Power Out"
     id: b2500_smartmeter_power_out_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/out"
     accuracy_decimals: 0
@@ -1213,7 +1213,7 @@ sensor:
     device_class: power
     icon: mdi:home-lightning-bolt
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Smartmeter Value"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Smartmeter Value"
     id: b2500_smartmeter_value_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/value"
     accuracy_decimals: 0
@@ -1224,42 +1224,42 @@ sensor:
 
   {%- if enable_cellquery %}
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Sum"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Cell Voltage Sum"
     id: b2500_device_cell_voltage_sum_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/voltage"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Min"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Cell Voltage Min"
     id: b2500_device_cell_voltage_min_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/cmin"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Max"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Cell Voltage Max"
     id: b2500_device_cell_voltage_max_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/cmax"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Avg"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Cell Voltage Avg"
     id: b2500_device_cell_voltage_avg_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/cavg"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Diff"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Cell Voltage Diff"
     id: b2500_device_cell_voltage_diff_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/cdiff"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
-    name: "{{ sensor_prefix(loop.index, storage) }} Calculated SoC"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Calculated SoC"
     id: b2500_device_cell_voltage_soccalc_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/soccalc"
     unit_of_measurement: '%'
@@ -1300,7 +1300,7 @@ sensor:
     ble_client_id: b2500_ble_client_{{ device_id_start + loop.index - 1 }}
     internal: True
     type: characteristic
-    name: "{{ sensor_prefix(loop.index, storage) }} Bluetooth Low Energy Client"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Bluetooth Low Energy Client"
     id: infoX2{{ loop.index }}
     service_uuid: 'ff00'
     characteristic_uuid: 'ff02'
