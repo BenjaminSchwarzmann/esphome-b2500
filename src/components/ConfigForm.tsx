@@ -42,7 +42,12 @@ const ConfigForm: React.FC<ConfigFormProps> = ({
       const { name, value, type, checked } = e.target;
       onFormChange({
         ...formValues,
-        [name]: type === 'checkbox' ? checked : type === 'number' ? Number(value) : value,
+        [name]:
+          type === 'checkbox'
+            ? checked
+            : type === 'number'
+              ? Number(value)
+              : value,
       });
     },
     [formValues, onFormChange]
@@ -199,7 +204,10 @@ const ConfigForm: React.FC<ConfigFormProps> = ({
         margin="normal"
         required
         helperText="Starting number used for generated B2500 device and BLE client IDs. Each additional storage increments this number."
-        error={!Number.isInteger(formValues.device_id_start) || formValues.device_id_start < 1}
+        error={
+          !Number.isInteger(formValues.device_id_start) ||
+          formValues.device_id_start < 1
+        }
       />
 
       <Typography
