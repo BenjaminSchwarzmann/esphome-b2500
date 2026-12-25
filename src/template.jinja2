@@ -60,7 +60,7 @@
             {%- endfor %}){% endmacro %}
 {%- macro yaml_string(value) %}{% set escaped_value = value | replace('\\', '\\\\') | replace('"', '\\"') %}{{ escaped_value }}{% endmacro %}
 {%- macro yaml_lambda_string(value) %}{% set escaped_value = yaml_string(value) | replace('#', '\\#') %}{{ escaped_value }}{% endmacro %}
-{%- macro sensor_prefix(loopindex, storage) %}B2500 - {{ loopindex }} - {{ yaml_string(storage.name) }}:{% endmacro %}
+{%- macro sensor_prefix(loopindex, storage) %}B2500 - {{ device_id_start + loopindex - 1 }} - {{ yaml_string(storage.name) }}:{% endmacro %}
 {%- set hasV1 = false %}
 {%- set hasV2 = false %}
 {% for storage in storages %}
@@ -101,12 +101,12 @@ esphome:
       - switch.turn_on: b2500_esp32_cmd30_query_enabled
 {%- endif %}
 {%- for storage in storages %}
-      - lambda: id(b2500_device_generation_{{ loop.index }}).publish_state("{{ storage.version }}");
-      - lambda: id(b2500_device_name_{{ loop.index }}).publish_state("{{ yaml_lambda_string(storage.name) }}");
+      - lambda: id(b2500_device_generation_{{ device_id_start + loop.index - 1 }}).publish_state("{{ storage.version }}");
+      - lambda: id(b2500_device_name_{{ device_id_start + loop.index - 1 }}).publish_state("{{ yaml_lambda_string(storage.name) }}");
 {%- if storage.version == 1 %}
-      #- switch.turn_off: b2500_out1_active_{{ loop.index }}
-      #- switch.turn_off: b2500_out2_active_{{ loop.index }}
-      #- switch.turn_off: b2500_pv2_passthrough_enabled_{{ loop.index }}
+      #- switch.turn_off: b2500_out1_active_{{ device_id_start + loop.index - 1 }}
+      #- switch.turn_off: b2500_out2_active_{{ device_id_start + loop.index - 1 }}
+      #- switch.turn_off: b2500_pv2_passthrough_enabled_{{ device_id_start + loop.index - 1 }}
 {%- endif %}
 {%- endfor %}
       - delay: 100ms
@@ -310,10 +310,10 @@ time:
 
 globals:
 {%- for storage in storages %}
-  - id: b2500_ble_connected_{{ loop.index }}
+  - id: b2500_ble_connected_{{ device_id_start + loop.index - 1 }}
     type: bool
     initial_value: '0'
-  - id: b2500_ble_initialized_{{ loop.index }}
+  - id: b2500_ble_initialized_{{ device_id_start + loop.index - 1 }}
     type: bool
 {%- if storage.version == 1 %}
     initial_value: '0'
@@ -321,15 +321,15 @@ globals:
     initial_value: '1'
 {%- endif %}
 {%- if storage.version >= 2 %}
-  - id: b2500_tmp_timers_{{ loop.index }}
+  - id: b2500_tmp_timers_{{ device_id_start + loop.index - 1 }}
     type: char[22]
     initial_value: "{0x0,0x0,0x0,0x0,0x0,0x0,0x0, 0x0,0x0,0x0,0x0,0x0,0x0,0x0, 0x0,0x0,0x0,0x0,0x0,0x0,0x0 }"
-  - id: b2500_timers_initialized_{{ loop.index }}
+  - id: b2500_timers_initialized_{{ device_id_start + loop.index - 1 }}
     type: bool
     initial_value: '0'
 {%- endif %}
 {%- if enable_cmd30 %}
-  - id: b2500_cmd30_xor_last_{{ loop.index }}
+  - id: b2500_cmd30_xor_last_{{ device_id_start + loop.index - 1 }}
     type: int
     initial_value: '0'
 {%- endif %}
@@ -363,18 +363,18 @@ ble_client:
             level: INFO
             format: "Connected to BLE device {{ loop.index }} ({{ yaml_string(storage.name) }})"
         - globals.set:
-            id: b2500_ble_connected_{{ loop.index }}
+            id: b2500_ble_connected_{{ device_id_start + loop.index - 1 }}
             value: '1'
         - binary_sensor.template.publish:
-            id: b2500_device_ble_ok_{{ loop.index }}
+            id: b2500_device_ble_ok_{{ device_id_start + loop.index - 1 }}
             state: ON
-        - lambda: id(b2500_device_type_{{ loop.index }}).publish_state("not connected");
-        - lambda: id(b2500_device_id_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_ble_mac_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_wifi_ssid_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_fc41d_fw_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_scene_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_region_{{ loop.index }}).publish_state("");
+        - lambda: id(b2500_device_type_{{ device_id_start + loop.index - 1 }}).publish_state("not connected");
+        - lambda: id(b2500_device_id_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_ble_mac_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_wifi_ssid_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_fc41d_fw_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_scene_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_region_{{ device_id_start + loop.index - 1 }}).publish_state("");
 {%- if storage.version == 1 %}
         - delay: 500ms
         - script.wait: b2500_script_notify_parse
@@ -397,13 +397,13 @@ ble_client:
             level: INFO
             format: "Disconnected from BLE device {{ loop.index }} ({{ yaml_string(storage.name) }})"
         - binary_sensor.template.publish:
-            id: b2500_device_ble_ok_{{ loop.index }}
+            id: b2500_device_ble_ok_{{ device_id_start + loop.index - 1 }}
             state: OFF
         - globals.set:
-            id: b2500_ble_connected_{{ loop.index }}
+            id: b2500_ble_connected_{{ device_id_start + loop.index - 1 }}
             value: '0'
         - globals.set:
-            id: b2500_ble_initialized_{{ loop.index }}
+            id: b2500_ble_initialized_{{ device_id_start + loop.index - 1 }}
 {%- if storage.version == 1 %}
             value: '0'
 {%- else %}
@@ -411,18 +411,18 @@ ble_client:
 {%- endif %}
 {%- if storage.version >= 2 %}
         - globals.set:
-            id: b2500_timers_initialized_{{ loop.index }}
+            id: b2500_timers_initialized_{{ device_id_start + loop.index - 1 }}
             value: '0'
 {%- endif %}
-        - lambda: id(b2500_device_type_{{ loop.index }}).publish_state("not connected");
-        - lambda: id(b2500_device_id_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_ble_mac_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_wifi_ssid_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_fc41d_fw_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_scene_{{ loop.index }}).publish_state("");
-        - lambda: id(b2500_device_region_{{ loop.index }}).publish_state("");
+        - lambda: id(b2500_device_type_{{ device_id_start + loop.index - 1 }}).publish_state("not connected");
+        - lambda: id(b2500_device_id_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_ble_mac_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_wifi_ssid_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_fc41d_fw_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_scene_{{ device_id_start + loop.index - 1 }}).publish_state("");
+        - lambda: id(b2500_device_region_{{ device_id_start + loop.index - 1 }}).publish_state("");
         - sensor.template.publish:
-            id: b2500_device_fw_version_{{ loop.index }}
+            id: b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}
             state: 0
 {%- endfor %}
 
@@ -432,7 +432,7 @@ button:
     name: "Restart Controller"
 {%- for storage in storages %}
   - platform: template
-    id: b2500_button_reboot_{{ loop.index }}
+    id: b2500_button_reboot_{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} Reboot B2500"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/reboot/set"
     on_press:
@@ -445,7 +445,7 @@ button:
         - script.wait: b2500_script_send_command
 
   - platform: template
-    id: b2500_button_factory_settings_{{ loop.index }}
+    id: b2500_button_factory_settings_{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} Reset to Factory Settings"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/factory_settings/set"
     disabled_by_default: True
@@ -460,7 +460,7 @@ button:
 
 {%- if enable_set_wifi %}
   - platform: template
-    id: b2500_button_set_wifi{{ loop.index }}
+    id: b2500_button_set_wifi{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} Set Wifi SSID / Password"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/wifi/set"
     disabled_by_default: True
@@ -476,7 +476,7 @@ button:
 {%- if storage.version >= 2 %}
 {%- if enable_experimental_commands %}
   - platform: template
-    id: b2500_experimental_get_wifi_info_{{ loop.index }}
+    id: b2500_experimental_get_wifi_info_{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} Experimental Get SSID / Signal"
     disabled_by_default: True
     on_press:
@@ -488,7 +488,7 @@ button:
             ble_cmd_parm: 0x01 
         - script.wait: b2500_script_send_command
   - platform: template
-    id: b2500_button_experimental_fc41d_qblenotify_{{ loop.index }}
+    id: b2500_button_experimental_fc41d_qblenotify_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/experimental/notify/set"
     name: "{{ sensor_prefix(loop.index, storage) }} Experimental Enable FC41D QBLENOTIFY - ON"
     disabled_by_default: True
@@ -504,7 +504,7 @@ button:
 {%- endif %}
 {%- if enable_cmd30 %}
   - platform: template
-    id: b2500_button_experimental_cmd30_{{ loop.index }}
+    id: b2500_button_experimental_cmd30_{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} Experimental Send CMD30"
     disabled_by_default: True
     on_press:
@@ -517,7 +517,7 @@ button:
 {%- endif %}
 {%- if enable_experimental_commands %}
   - platform: template
-    id: b2500_button_experimental_cmd1e_{{ loop.index }}
+    id: b2500_button_experimental_cmd1e_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/experimental/cmd1e/set"
     name: "{{ sensor_prefix(loop.index, storage) }} Experimental Send CMD1E"
     disabled_by_default: True
@@ -530,7 +530,7 @@ button:
             ble_cmd_parm: 0x01
         - script.wait: b2500_script_send_command
   - platform: template
-    id: b2500_button_experimental_cmd11_{{ loop.index }}
+    id: b2500_button_experimental_cmd11_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/experimental/cmd11/set"
     name: "{{ sensor_prefix(loop.index, storage) }} Experimental Send CMD11"
     disabled_by_default: True
@@ -545,7 +545,7 @@ button:
 {%- endif %}
 {%- if enable_set_mqtt %}
   - platform: template
-    id: b2500_button_set_mqtt_{{ loop.index }}
+    id: b2500_button_set_mqtt_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/mqtt/set"
     name: "{{ sensor_prefix(loop.index, storage) }} Set MQTT to {{ mqtt_broker }}"
     disabled_by_default: True
@@ -579,7 +579,7 @@ datetime:
     on_value:
       - if:
           condition:
-            lambda: return id(b2500_timers_initialized_{{ storage_loop.index }});
+            lambda: return id(b2500_timers_initialized_{{ device_id_start + storage_loop.index - 1 }});
           then:
             - script.execute:
                 id: b2500_script_set_timer_time
@@ -599,7 +599,7 @@ datetime:
     on_value:
       - if:
           condition:
-            lambda: return id(b2500_timers_initialized_{{ storage_loop.index }});
+            lambda: return id(b2500_timers_initialized_{{ device_id_start + storage_loop.index - 1 }});
           then:
             - script.execute:
                 id: b2500_script_set_timer_time
@@ -618,7 +618,7 @@ number:
 {%- if storage.version == 1 %}
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Discharge Threshold"
-    id: b2500_battery_discharge_threshold_{{ loop.index }}
+    id: b2500_battery_discharge_threshold_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/discharge_threshold"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/discharge_threshold/set"
     optimistic: True
@@ -636,7 +636,7 @@ number:
     name: "{{ sensor_prefix(loop.index, storage) }} Depth of Discharge"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/dod"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/dod/set"
-    id: b2500_battery_dod_{{ loop.index }}
+    id: b2500_battery_dod_{{ device_id_start + loop.index - 1 }}
     optimistic: True
     min_value: 0
     max_value: 100
@@ -663,7 +663,7 @@ number:
     on_value:
       - if:
           condition:
-            lambda: return id(b2500_timers_initialized_{{ storage_loop.index }});
+            lambda: return id(b2500_timers_initialized_{{ device_id_start + storage_loop.index - 1 }});
           then:
             - script.execute:
                 id: b2500_script_set_timer_power
@@ -707,7 +707,7 @@ switch:
   - platform: ble_client
     ble_client_id: b2500_ble_client_{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} Bluetooth Enabled"
-    id: b2500_bluetooth_enabled_{{ loop.index }}
+    id: b2500_bluetooth_enabled_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/bluetooth/enabled"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/bluetooth/enabled/set"
     icon: mdi:bluetooth-connect
@@ -748,7 +748,7 @@ switch:
       then:
       - if:
           condition:
-            lambda: return id(b2500_timers_initialized_{{ storage_loop.index }});
+            lambda: return id(b2500_timers_initialized_{{ device_id_start + storage_loop.index - 1 }});
           then:
             - script.execute:
                 id: b2500_script_set_timer_enable
@@ -759,7 +759,7 @@ switch:
       then:
       - if:
           condition:
-            lambda: return id(b2500_timers_initialized_{{ storage_loop.index }});
+            lambda: return id(b2500_timers_initialized_{{ device_id_start + storage_loop.index - 1 }});
           then:
             - script.execute:
                 id: b2500_script_set_timer_enable
@@ -774,7 +774,7 @@ switch:
 {%- for storage in storages %}
 {%- if storage.version == 1 %}
   - platform: template
-    id: b2500_pv2_passthrough_enabled_{{ loop.index }}
+    id: b2500_pv2_passthrough_enabled_{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} PV2 Passthrough Enabled"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/passthrough"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/passthrough/set"
@@ -794,7 +794,7 @@ switch:
             switch_cmd: 1
 {%- elif storage.version >= 2 %}
   - platform: template
-    id: b2500_device_loadfirst_{{ loop.index }}
+    id: b2500_device_loadfirst_{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} LoadFirst"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/loadfirst"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/loadfirst/set"
@@ -815,7 +815,7 @@ switch:
 
 {%- if enable_timer_query %}
   - platform: template
-    id: b2500_smartmeter_enabled_{{ loop.index }}
+    id: b2500_smartmeter_enabled_{{ device_id_start + loop.index - 1 }}
     name: "{{ sensor_prefix(loop.index, storage) }} SmartMeter Enabled"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/enabled"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/enabled/set"
@@ -903,57 +903,57 @@ text_sensor:
 {%- for storage in storages %}
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Generation"
-    id: b2500_device_generation_{{ loop.index }}
+    id: b2500_device_generation_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/generation"
     icon: mdi:devices
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Name"
-    id: b2500_device_name_{{ loop.index }}
+    id: b2500_device_name_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/name"
     icon: mdi:devices
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Device Type"
-    id: b2500_device_type_{{ loop.index }}
+    id: b2500_device_type_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/type"
     icon: mdi:devices
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Device ID"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/id"
-    id: b2500_device_id_{{ loop.index }}
+    id: b2500_device_id_{{ device_id_start + loop.index - 1 }}
     icon: mdi:identifier
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} MAC Address"
-    id: b2500_device_ble_mac_{{ loop.index }}
+    id: b2500_device_ble_mac_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/ble_mac"
     icon: mdi:network
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Wifi SSID"
-    id: b2500_device_wifi_ssid_{{ loop.index }}
+    id: b2500_device_wifi_ssid_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/wifi_ssid"
     icon: mdi:wifi
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} FC41D-Firmware"
-    id: b2500_device_fc41d_fw_{{ loop.index }}
+    id: b2500_device_fc41d_fw_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/fc41d_fw"
     icon: mdi:chip
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Scene"
-    id: b2500_device_scene_{{ loop.index }}
+    id: b2500_device_scene_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/scene"
     icon: mdi:theme-light-dark
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Region"
-    id: b2500_device_region_{{ loop.index }}
+    id: b2500_device_region_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/region"
     icon: mdi:earth
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Last Response"
-    id: b2500_device_last_response_{{ loop.index }}
+    id: b2500_device_last_response_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/last_response"
     icon: mdi:update
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Device Mode"
-    id: b2500_device_mode_{{ loop.index }}
+    id: b2500_device_mode_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/mode"
     icon: mdi:cogs
 {%- endfor %}
@@ -962,74 +962,74 @@ binary_sensor:
 {%- for storage in storages %}
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} PV 1 - Active"
-    id: b2500_pv1_active_{{ loop.index }}
+    id: b2500_pv1_active_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv1/active"
     icon: mdi:solar-power
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} PV 2 - Active"
-    id: b2500_pv2_active_{{ loop.index }}
+    id: b2500_pv2_active_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/active"
     icon: mdi:solar-power
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} PV 1 - Transparent"
-    id: b2500_pv1_transparent_{{ loop.index }}
+    id: b2500_pv1_transparent_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv1/transparent"
     icon: mdi:transit-connection-variant
 
   - platform: template    
     name: "{{ sensor_prefix(loop.index, storage) }} PV 2 - Transparent"
-    id: b2500_pv2_transparent_{{ loop.index }}
+    id: b2500_pv2_transparent_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/transparent"
     icon: mdi:transit-connection-variant
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Wifi Connected"
-    id: b2500_device_wifi_ok_{{ loop.index }}
+    id: b2500_device_wifi_ok_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/wifi_ok"
     icon: mdi:wifi
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} MQTT Connected"
-    id: b2500_device_mqtt_ok_{{ loop.index }}
+    id: b2500_device_mqtt_ok_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/mqtt_ok"
     icon: mdi:cloud
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} BLE Connected"
-    id: b2500_device_ble_ok_{{ loop.index }}
+    id: b2500_device_ble_ok_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/ble_ok"
     icon: mdi:bluetooth
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Out 1 - Active"
-    id: b2500_power1_active_{{ loop.index }}
+    id: b2500_power1_active_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power1/active"
     icon: mdi:power-plug-battery
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Out 2 - Active"
-    id: b2500_power2_active_{{ loop.index }}
+    id: b2500_power2_active_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power2/active"
     icon: mdi:power-plug-battery
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Extension 1 connected"
-    id: b2500_extern1_connected_{{ loop.index }}
+    id: b2500_extern1_connected_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/extern1/connected"
     icon: mdi:battery-plus
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Extension 2 connected"
-    id: b2500_extern2_connected_{{ loop.index }}
+    id: b2500_extern2_connected_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/extern2/connected"
     icon: mdi:battery-plus
 
   {%- if storage.version >= 2 %}
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} SmartMeter Connected"
-    id: b2500_smartmeter_connected_{{ loop.index }}
+    id: b2500_smartmeter_connected_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/connected"
     icon: mdi:meter-electric
   {%- endif %}
@@ -1111,7 +1111,7 @@ sensor:
 {%- for storage in storages %}
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} In 1 - Power"
-    id: b2500_in1_power_{{ loop.index }}
+    id: b2500_in1_power_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv1/power"
     accuracy_decimals: 0
     unit_of_measurement: W
@@ -1120,7 +1120,7 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} In 2 - Power"
-    id: b2500_in2_power_{{ loop.index }}
+    id: b2500_in2_power_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv2/power"
     accuracy_decimals: 0
     unit_of_measurement: W
@@ -1129,7 +1129,7 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Total Power In"
-    id: b2500_total_power_in_{{ loop.index }}
+    id: b2500_total_power_in_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv/power"
     accuracy_decimals: 0
     unit_of_measurement: W
@@ -1137,7 +1137,7 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Out 1 - Power"
-    id: b2500_out1_power_{{ loop.index }}
+    id: b2500_out1_power_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power1/power"
     accuracy_decimals: 0
     unit_of_measurement: W
@@ -1145,7 +1145,7 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Out 2 - Power"
-    id: b2500_out2_power_{{ loop.index }}
+    id: b2500_out2_power_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power2/power"
     accuracy_decimals: 0
     unit_of_measurement: W
@@ -1153,7 +1153,7 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Total Power Out"
-    id: b2500_total_power_out_{{ loop.index }}
+    id: b2500_total_power_out_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power/power"
     accuracy_decimals: 0
     unit_of_measurement: W
@@ -1161,7 +1161,7 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Battery Level"
-    id: b2500_battery_remaining_percent_{{ loop.index }}
+    id: b2500_battery_remaining_percent_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/remaining_percent"
     accuracy_decimals: 0
     unit_of_measurement: '%'
@@ -1173,7 +1173,7 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Battery Capacity"
-    id: b2500_battery_remaining_capacity_{{ loop.index }}
+    id: b2500_battery_remaining_capacity_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/remaining_capacity"
     accuracy_decimals: 0
     unit_of_measurement: Wh
@@ -1181,14 +1181,14 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Device Firmware Version"
-    id: b2500_device_fw_version_{{ loop.index }}
+    id: b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/fw_version"
     accuracy_decimals: 2
     icon: mdi:chip
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Temperature 1"
-    id: b2500_device_temperature1_{{ loop.index }}
+    id: b2500_device_temperature1_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/temp1"
     accuracy_decimals: 0
     unit_of_measurement: '°C'
@@ -1197,7 +1197,7 @@ sensor:
 
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Temperature 2"
-    id: b2500_device_temperature2_{{ loop.index }}
+    id: b2500_device_temperature2_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/temp2"
     accuracy_decimals: 0
     unit_of_measurement: '°C'
@@ -1206,7 +1206,7 @@ sensor:
   {%- if storage.version >= 2 %}
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Smartmeter Power Out"
-    id: b2500_smartmeter_power_out_{{ loop.index }}
+    id: b2500_smartmeter_power_out_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/out"
     accuracy_decimals: 0
     unit_of_measurement: 'W'
@@ -1214,7 +1214,7 @@ sensor:
     icon: mdi:home-lightning-bolt
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Smartmeter Value"
-    id: b2500_smartmeter_value_{{ loop.index }}
+    id: b2500_smartmeter_value_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/value"
     accuracy_decimals: 0
     unit_of_measurement: 'VA'
@@ -1225,42 +1225,42 @@ sensor:
   {%- if enable_cellquery %}
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Sum"
-    id: b2500_device_cell_voltage_sum_{{ loop.index }}
+    id: b2500_device_cell_voltage_sum_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/voltage"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Min"
-    id: b2500_device_cell_voltage_min_{{ loop.index }}
+    id: b2500_device_cell_voltage_min_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/cmin"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Max"
-    id: b2500_device_cell_voltage_max_{{ loop.index }}
+    id: b2500_device_cell_voltage_max_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/cmax"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Avg"
-    id: b2500_device_cell_voltage_avg_{{ loop.index }}
+    id: b2500_device_cell_voltage_avg_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/cavg"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Cell Voltage Diff"
-    id: b2500_device_cell_voltage_diff_{{ loop.index }}
+    id: b2500_device_cell_voltage_diff_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/cdiff"
     unit_of_measurement: V
     device_class: voltage
     accuracy_decimals: 3
   - platform: template
     name: "{{ sensor_prefix(loop.index, storage) }} Calculated SoC"
-    id: b2500_device_cell_voltage_soccalc_{{ loop.index }}
+    id: b2500_device_cell_voltage_soccalc_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/battery/cells/sum/soccalc"
     unit_of_measurement: '%'
     device_class: battery
@@ -1269,7 +1269,7 @@ sensor:
   {%- for _ in range(14) %}
   - platform: template
     name: "{{ sensor_prefix(storage_loop.index, storage) }} Cell Voltage {{ loop.index }}"
-    id: b2500_device_cell_voltage_{{ loop.index }}_{{ storage_loop.index }}
+    id: b2500_device_cell_voltage_{{ device_id_start + loop.index - 1 }}_{{ storage_loop.index }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/battery/cells/{% if loop.index < 10 %}0{% endif %}{{ loop.index }}/voltage"
     unit_of_measurement: V
     device_class: voltage
@@ -1566,7 +1566,7 @@ script:
 
                   return rdat{{ loop.index }};
             - globals.set: 
-                id: b2500_ble_initialized_{{ loop.index }}
+                id: b2500_ble_initialized_{{ device_id_start + loop.index - 1 }}
                 value: '1'
 {%- else %}
             - delay: 100ms
@@ -1668,17 +1668,17 @@ script:
 {%- endif %}
       - if:
           condition:
-            - lambda: 'return (id(b2500_ble_connected_{{ loop.index }}) && id(b2500_ble_initialized_{{ loop.index }}));'
+            - lambda: 'return (id(b2500_ble_connected_{{ device_id_start + loop.index - 1 }}) && id(b2500_ble_initialized_{{ device_id_start + loop.index - 1 }}));'
           then:
               ### query runtimeInfo only if deviceInfo is available
             - if:
                 condition:
-                  - lambda: 'return (id(b2500_device_ble_mac_{{ loop.index }}).state != "");'
+                  - lambda: 'return (id(b2500_device_ble_mac_{{ device_id_start + loop.index - 1 }}).state != "");'
                 then:
                   ### query FC41D_FW if empty and FW > 133
                   - if:
                       condition:
-                        - lambda: 'return (id(b2500_device_fc41d_fw_{{ loop.index }}).state == "" && id(b2500_device_fw_version_{{ loop.index }}).state * 100 > 133 );'
+                        - lambda: 'return (id(b2500_device_fc41d_fw_{{ device_id_start + loop.index - 1 }}).state == "" && id(b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}).state * 100 > 133 );'
                       then:
                         - script.execute: 
                             id: b2500_script_send_command
@@ -1689,7 +1689,7 @@ script:
                     ### query SSID if empty, wifi connected and FW > 133
                   - if:
                       condition:
-                        - lambda: 'return (id(b2500_device_wifi_ssid_{{ loop.index }}).state == "" && id(b2500_device_fw_version_{{ loop.index }}).state * 100 > 133 && id(b2500_device_wifi_ok_{{ loop.index }}) );'
+                        - lambda: 'return (id(b2500_device_wifi_ssid_{{ device_id_start + loop.index - 1 }}).state == "" && id(b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}).state * 100 > 133 && id(b2500_device_wifi_ok_{{ device_id_start + loop.index - 1 }}) );'
                       then:
                         - script.execute: 
                             id: b2500_script_send_command
@@ -1708,7 +1708,7 @@ script:
                   ### query deviceinfo if empty
                   - if:
                       condition:
-                        - lambda: 'return (id(b2500_device_ble_mac_{{ loop.index }}).state == "");'
+                        - lambda: 'return (id(b2500_device_ble_mac_{{ device_id_start + loop.index - 1 }}).state == "");'
                       then:
                         - script.execute: 
                             id: b2500_script_send_command
@@ -1727,13 +1727,13 @@ script:
       - if:
           condition:
             and:
-              - lambda: 'return (id(b2500_ble_connected_{{ loop.index }}) && id(b2500_ble_initialized_{{ loop.index }}) && id(b2500_esp32_cellquery_enabled).state);'
+              - lambda: 'return (id(b2500_ble_connected_{{ device_id_start + loop.index - 1 }}) && id(b2500_ble_initialized_{{ device_id_start + loop.index - 1 }}) && id(b2500_esp32_cellquery_enabled).state);'
 {%- if storage.version >= 2 %}
               ### query cmd0F if firmware > 1.55
-              - lambda: 'return (id(b2500_device_fw_version_{{ loop.index }}).state * 100 > 155 && id(b2500_device_id_{{ loop.index }}).state != "");'
+              - lambda: 'return (id(b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}).state * 100 > 155 && id(b2500_device_id_{{ device_id_start + loop.index - 1 }}).state != "");'
 {%- else %}
               ### query cmd0F if firmware > 1.30
-              - lambda: 'return (id(b2500_device_fw_version_{{ loop.index }}).state * 100 > 130 && id(b2500_device_id_{{ loop.index }}).state != "");'
+              - lambda: 'return (id(b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}).state * 100 > 130 && id(b2500_device_id_{{ device_id_start + loop.index - 1 }}).state != "");'
 {%- endif %}
           then:
             - script.stop: b2500_script_request_cellinfo
@@ -1755,9 +1755,9 @@ script:
       - if:
           condition:
             and:
-              - lambda: 'return (id(b2500_ble_connected_{{ loop.index }}) && id(b2500_ble_initialized_{{ loop.index }}) && id(b2500_esp32_timer_query_enabled).state);'
+              - lambda: 'return (id(b2500_ble_connected_{{ device_id_start + loop.index - 1 }}) && id(b2500_ble_initialized_{{ device_id_start + loop.index - 1 }}) && id(b2500_esp32_timer_query_enabled).state);'
               ### query cmd0F if firmware > 1.55
-              - lambda: 'return (id(b2500_device_fw_version_{{ loop.index }}).state * 100 > 155 && id(b2500_device_id_{{ loop.index }}).state != "");'
+              - lambda: 'return (id(b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}).state * 100 > 155 && id(b2500_device_id_{{ device_id_start + loop.index - 1 }}).state != "");'
           then:
             - script.wait: b2500_script_request_timers
             - script.execute:
@@ -1782,12 +1782,12 @@ script:
 {%- if storage.version == 1 %}
       - if:
           condition:
-            - lambda: 'return (id(b2500_ble_connected_{{ loop.index }}) && id(b2500_ble_initialized_{{ loop.index }}) && id(b2500_esp32_cmd30_query_enabled).state);'
+            - lambda: 'return (id(b2500_ble_connected_{{ device_id_start + loop.index - 1 }}) && id(b2500_ble_initialized_{{ device_id_start + loop.index - 1 }}) && id(b2500_esp32_cmd30_query_enabled).state);'
           then:
             ### query cmd30 if firmware > 1.30
             - if:
                 condition:
-                  - lambda: 'return (id(b2500_device_fw_version_{{ loop.index }}).state * 100 > 130 && id(b2500_device_id_{{ loop.index }}).state != "");'
+                  - lambda: 'return (id(b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}).state * 100 > 130 && id(b2500_device_id_{{ device_id_start + loop.index - 1 }}).state != "");'
                 then:
                   - script.execute: 
                       id: b2500_script_runtime_query30
@@ -1870,10 +1870,10 @@ script:
 {%- for storage in storages %}
 {%- if storage.version == 1 %}
           if ( ble_device_nr == {{ loop.index }} ) {
-            if ( ! id(b2500_out1_active_{{ loop.index }}).state &&  ! id(b2500_out2_active_{{ loop.index }}).state ) { ble_cmd_t = 0x00; }
-            if ( id(b2500_out1_active_{{ loop.index }}).state  && ! id(b2500_out2_active_{{ loop.index }}).state ) { ble_cmd_t = 0x01; }
-            if ( ! id(b2500_out1_active_{{ loop.index }}).state && id(b2500_out2_active_{{ loop.index }}).state ) { ble_cmd_t = 0x02; }
-            if ( id(b2500_out1_active_{{ loop.index }}).state && id(b2500_out2_active_{{ loop.index }}).state ) { ble_cmd_t = 0x03; }
+            if ( ! id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).state &&  ! id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).state ) { ble_cmd_t = 0x00; }
+            if ( id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).state  && ! id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).state ) { ble_cmd_t = 0x01; }
+            if ( ! id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).state && id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).state ) { ble_cmd_t = 0x02; }
+            if ( id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).state && id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).state ) { ble_cmd_t = 0x03; }
           }
 {%- endif %}
 {%- endfor %}
@@ -1989,7 +1989,7 @@ script:
           {%- if storage.version >= 2 %}
           if (ble_device_nr=={{ loop.index }}) {
             for (int i=0;i<21;i++) {
-              rdat1.push_back((unsigned char)id(b2500_tmp_timers_{{ loop.index }})[i]);
+              rdat1.push_back((unsigned char)id(b2500_tmp_timers_{{ device_id_start + loop.index - 1 }})[i]);
             }
           }
           {%- endif %}
@@ -2019,7 +2019,7 @@ script:
           {%- if storage.version >= 2 %}
           if (ble_device_nr=={{ loop.index }}) {
             for (int i=0;i<21;i++) {
-              rdat1.push_back((unsigned char)id(b2500_tmp_timers_{{ loop.index }})[i]);
+              rdat1.push_back((unsigned char)id(b2500_tmp_timers_{{ device_id_start + loop.index - 1 }})[i]);
             }
           }
           {%- endif %}
@@ -2062,7 +2062,7 @@ script:
           {%- if storage.version >= 2 %}
           if (ble_device_nr=={{ loop.index }}) {
             for (int i=0;i<21;i++) {
-              rdat1.push_back((unsigned char)id(b2500_tmp_timers_{{ loop.index }})[i]);
+              rdat1.push_back((unsigned char)id(b2500_tmp_timers_{{ device_id_start + loop.index - 1 }})[i]);
             }
           }
           {%- endif %}
@@ -2110,7 +2110,7 @@ script:
 
           auto strTime = id(sntp_time).now().strftime("%Y-%m-%dT%H:%M:%S");
           {%- for storage in storages %}
-          if (ble_device_nr=={{ loop.index }}) { id(b2500_device_last_response_{{ loop.index }}).publish_state(strTime); }
+          if (ble_device_nr=={{ loop.index }}) { id(b2500_device_last_response_{{ device_id_start + loop.index - 1 }}).publish_state(strTime); }
           {%- endfor %}
 
           int deviceVersion = 0;
@@ -2182,14 +2182,14 @@ script:
             if (ble_device_nr=={{ loop.index }}) {
               {%- set storage_loop = loop %}
               {%- for _ in range(14) %}
-              id(b2500_device_cell_voltage_{{ loop.index }}_{{ storage_loop.index }}).publish_state(cellV[{{ loop.index0 }}]/1000);
+              id(b2500_device_cell_voltage_{{ device_id_start + loop.index - 1 }}_{{ storage_loop.index }}).publish_state(cellV[{{ loop.index0 }}]/1000);
               {%- endfor %}
-              id(b2500_device_cell_voltage_sum_{{ loop.index }}).publish_state(cv/1000);
-              id(b2500_device_cell_voltage_min_{{ loop.index }}).publish_state(cmin/1000);
-              id(b2500_device_cell_voltage_max_{{ loop.index }}).publish_state(cmax/1000);
-              id(b2500_device_cell_voltage_avg_{{ loop.index }}).publish_state(cv/14000);
-              id(b2500_device_cell_voltage_diff_{{ loop.index }}).publish_state((cmax-cmin)/1000);
-              id(b2500_device_cell_voltage_soccalc_{{ loop.index }}).publish_state(soccalc);
+              id(b2500_device_cell_voltage_sum_{{ device_id_start + loop.index - 1 }}).publish_state(cv/1000);
+              id(b2500_device_cell_voltage_min_{{ device_id_start + loop.index - 1 }}).publish_state(cmin/1000);
+              id(b2500_device_cell_voltage_max_{{ device_id_start + loop.index - 1 }}).publish_state(cmax/1000);
+              id(b2500_device_cell_voltage_avg_{{ device_id_start + loop.index - 1 }}).publish_state(cv/14000);
+              id(b2500_device_cell_voltage_diff_{{ device_id_start + loop.index - 1 }}).publish_state((cmax-cmin)/1000);
+              id(b2500_device_cell_voltage_soccalc_{{ device_id_start + loop.index - 1 }}).publish_state(soccalc);
             }
             {%- endfor %}
 
@@ -2213,11 +2213,11 @@ script:
             int pvPower1 = x[6] | x[7] << 8;
             int pvPower2 = x[8] | x[9] << 8;
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_in1_power_{{ loop.index }}).publish_state(pvPower1); id(b2500_in2_power_{{ loop.index }}).publish_state(pvPower2); id(b2500_total_power_in_{{ loop.index }}).publish_state(pvPower1 + pvPower2);} 
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_in1_power_{{ device_id_start + loop.index - 1 }}).publish_state(pvPower1); id(b2500_in2_power_{{ device_id_start + loop.index - 1 }}).publish_state(pvPower2); id(b2500_total_power_in_{{ device_id_start + loop.index - 1 }}).publish_state(pvPower1 + pvPower2);} 
             {%- endfor %}
             id(b2500_total_in_power).publish_state({%- for storage in storages %}
                 {%- if loop.index0 > 0 %} + {% endif -%}
-                id(b2500_total_power_in_{{ loop.index }}).state
+                id(b2500_total_power_in_{{ device_id_start + loop.index - 1 }}).state
               {%- endfor %});
 
 
@@ -2228,7 +2228,7 @@ script:
             */
             int batRemain = x[10] | x[11] << 8 ;
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_battery_remaining_percent_{{ loop.index }}).publish_state(batRemain / 10); }
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_battery_remaining_percent_{{ device_id_start + loop.index - 1 }}).publish_state(batRemain / 10); }
             {%- endfor %}
 
             // Entladen bei weniger als ??? Watt PV Eingang
@@ -2240,7 +2240,7 @@ script:
             {%- for storage in storages %}
               {%- if storage.version == 1 %}
             if (ble_device_nr=={{ loop.index }}) { 
-              if (id(b2500_battery_discharge_threshold_{{ loop.index }}).state != disCharge ) { id(b2500_battery_discharge_threshold_{{ loop.index }}).publish_state(disCharge); }
+              if (id(b2500_battery_discharge_threshold_{{ device_id_start + loop.index - 1 }}).state != disCharge ) { id(b2500_battery_discharge_threshold_{{ device_id_start + loop.index - 1 }}).publish_state(disCharge); }
             }
               {%- endif %}
             {%- endfor %}
@@ -2252,7 +2252,7 @@ script:
             */
             int batCapacity = x[22] | x[23] << 8;
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_battery_remaining_capacity_{{ loop.index }}).publish_state(batCapacity); }
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_battery_remaining_capacity_{{ device_id_start + loop.index - 1 }}).publish_state(batCapacity); }
             {%- endfor %}
 
             // Ausgangsleistung in Watt
@@ -2264,11 +2264,11 @@ script:
             int powerOut1 = x[24] | x[25] << 8;
             int powerOut2 = x[26] | x[27] << 8;
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_out1_power_{{ loop.index }}).publish_state(powerOut1); id(b2500_out2_power_{{ loop.index }}).publish_state(powerOut2); id(b2500_total_power_out_{{ loop.index }}).publish_state(powerOut1 + powerOut2); }
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_out1_power_{{ device_id_start + loop.index - 1 }}).publish_state(powerOut1); id(b2500_out2_power_{{ device_id_start + loop.index - 1 }}).publish_state(powerOut2); id(b2500_total_power_out_{{ device_id_start + loop.index - 1 }}).publish_state(powerOut1 + powerOut2); }
             {%- endfor %}
             id(b2500_total_out_power).publish_state({%- for storage in storages %}
                 {%- if loop.index0 > 0 %} + {% endif -%}
-                id(b2500_total_power_out_{{ loop.index }}).state
+                id(b2500_total_power_out_{{ device_id_start + loop.index - 1 }}).state
               {%- endfor %});
 
             // Geräte Version ( Firmware ? )
@@ -2278,7 +2278,7 @@ script:
             */
             float dev_version = x[12];
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_fw_version_{{ loop.index }}).publish_state(dev_version / 100); }
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_fw_version_{{ device_id_start + loop.index - 1 }}).publish_state(dev_version / 100); }
             {%- endfor %}
 
             // Temperature Sensors 
@@ -2290,7 +2290,7 @@ script:
             int dev_temp1 = x[33];
             int dev_temp2 = x[35];
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_temperature1_{{ loop.index }}).publish_state(dev_temp1); id(b2500_device_temperature2_{{ loop.index }}).publish_state(dev_temp2);}
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_temperature1_{{ device_id_start + loop.index - 1 }}).publish_state(dev_temp1); id(b2500_device_temperature2_{{ device_id_start + loop.index - 1 }}).publish_state(dev_temp2);}
             {%- endfor %}
 
             // 
@@ -2301,7 +2301,7 @@ script:
             int dod_level = x[18];
             {%- for storage in storages %}
             if (ble_device_nr=={{ loop.index }}) { 
-              if (id(b2500_battery_dod_{{ loop.index }}).state != dod_level) { id(b2500_battery_dod_{{ loop.index }}).publish_state(dod_level); }
+              if (id(b2500_battery_dod_{{ device_id_start + loop.index - 1 }}).state != dod_level) { id(b2500_battery_dod_{{ device_id_start + loop.index - 1 }}).publish_state(dod_level); }
             }
             {%- endfor %}
 
@@ -2316,12 +2316,12 @@ script:
             */
             {%- for storage in storages %}
             if (ble_device_nr=={{ loop.index }}) { 
-              if( x[4] == 0x00 ) { id(b2500_pv1_active_{{ loop.index }}).publish_state(false);id(b2500_pv1_transparent_{{ loop.index }}).publish_state(false); }
-              if( x[4] == 0x01 ) { id(b2500_pv1_active_{{ loop.index }}).publish_state(true); id(b2500_pv1_transparent_{{ loop.index }}).publish_state(false); }
-              if( x[4] == 0x02 ) { id(b2500_pv1_active_{{ loop.index }}).publish_state(true); id(b2500_pv1_transparent_{{ loop.index }}).publish_state(true); }
-              if( x[5] == 0x00 ) { id(b2500_pv2_active_{{ loop.index }}).publish_state(false);id(b2500_pv2_transparent_{{ loop.index }}).publish_state(false); }
-              if( x[5] == 0x01 ) { id(b2500_pv2_active_{{ loop.index }}).publish_state(true); id(b2500_pv2_transparent_{{ loop.index }}).publish_state(false); }
-              if( x[5] == 0x02 ) { id(b2500_pv2_active_{{ loop.index }}).publish_state(true); id(b2500_pv2_transparent_{{ loop.index }}).publish_state(true); }        
+              if( x[4] == 0x00 ) { id(b2500_pv1_active_{{ device_id_start + loop.index - 1 }}).publish_state(false);id(b2500_pv1_transparent_{{ device_id_start + loop.index - 1 }}).publish_state(false); }
+              if( x[4] == 0x01 ) { id(b2500_pv1_active_{{ device_id_start + loop.index - 1 }}).publish_state(true); id(b2500_pv1_transparent_{{ device_id_start + loop.index - 1 }}).publish_state(false); }
+              if( x[4] == 0x02 ) { id(b2500_pv1_active_{{ device_id_start + loop.index - 1 }}).publish_state(true); id(b2500_pv1_transparent_{{ device_id_start + loop.index - 1 }}).publish_state(true); }
+              if( x[5] == 0x00 ) { id(b2500_pv2_active_{{ device_id_start + loop.index - 1 }}).publish_state(false);id(b2500_pv2_transparent_{{ device_id_start + loop.index - 1 }}).publish_state(false); }
+              if( x[5] == 0x01 ) { id(b2500_pv2_active_{{ device_id_start + loop.index - 1 }}).publish_state(true); id(b2500_pv2_transparent_{{ device_id_start + loop.index - 1 }}).publish_state(false); }
+              if( x[5] == 0x02 ) { id(b2500_pv2_active_{{ device_id_start + loop.index - 1 }}).publish_state(true); id(b2500_pv2_transparent_{{ device_id_start + loop.index - 1 }}).publish_state(true); }        
             }
             {%- endfor %}
 
@@ -2334,8 +2334,8 @@ script:
             {%- for storage in storages %}
             {%- if storage.version == 1 %}
             if (ble_device_nr=={{ loop.index }}) { 
-              if( x[13] == 0x00 ) { id(b2500_pv2_passthrough_enabled_{{ loop.index }}).turn_on(); }
-              if( x[13] == 0x01 ) { id(b2500_pv2_passthrough_enabled_{{ loop.index }}).turn_off(); }
+              if( x[13] == 0x00 ) { id(b2500_pv2_passthrough_enabled_{{ device_id_start + loop.index - 1 }}).turn_on(); }
+              if( x[13] == 0x01 ) { id(b2500_pv2_passthrough_enabled_{{ device_id_start + loop.index - 1 }}).turn_off(); }
             }
             {%- endif %}
             {%- endfor %}
@@ -2350,8 +2350,8 @@ script:
             {%- for storage in storages %}
             {%- if storage.version >= 2 %}
             if (ble_device_nr=={{ loop.index }}) { 
-              if( x[13] == 0x00 ) { id(b2500_device_loadfirst_{{ loop.index }}).turn_off(); }
-              if( x[13] == 0x01 ) { id(b2500_device_loadfirst_{{ loop.index }}).turn_on(); }
+              if( x[13] == 0x00 ) { id(b2500_device_loadfirst_{{ device_id_start + loop.index - 1 }}).turn_off(); }
+              if( x[13] == 0x01 ) { id(b2500_device_loadfirst_{{ device_id_start + loop.index - 1 }}).turn_on(); }
             }
             {%- endif %}
             {%- endfor %}
@@ -2378,10 +2378,10 @@ script:
             // wifi and mqtt
             {%- for storage in storages %}
             if (ble_device_nr=={{ loop.index }}) {             
-              if( x[15] == 0x00 ) { id(b2500_device_wifi_ok_{{ loop.index }}).publish_state(false); id(b2500_device_mqtt_ok_{{ loop.index }}).publish_state(false); }
-              if( x[15] == 0x01 ) { id(b2500_device_wifi_ok_{{ loop.index }}).publish_state(true);  id(b2500_device_mqtt_ok_{{ loop.index }}).publish_state(false); }
-              if( x[15] == 0x02 ) { id(b2500_device_wifi_ok_{{ loop.index }}).publish_state(false);  id(b2500_device_mqtt_ok_{{ loop.index }}).publish_state(true);  }
-              if( x[15] == 0x03 ) { id(b2500_device_wifi_ok_{{ loop.index }}).publish_state(true);  id(b2500_device_mqtt_ok_{{ loop.index }}).publish_state(true);  }
+              if( x[15] == 0x00 ) { id(b2500_device_wifi_ok_{{ device_id_start + loop.index - 1 }}).publish_state(false); id(b2500_device_mqtt_ok_{{ device_id_start + loop.index - 1 }}).publish_state(false); }
+              if( x[15] == 0x01 ) { id(b2500_device_wifi_ok_{{ device_id_start + loop.index - 1 }}).publish_state(true);  id(b2500_device_mqtt_ok_{{ device_id_start + loop.index - 1 }}).publish_state(false); }
+              if( x[15] == 0x02 ) { id(b2500_device_wifi_ok_{{ device_id_start + loop.index - 1 }}).publish_state(false);  id(b2500_device_mqtt_ok_{{ device_id_start + loop.index - 1 }}).publish_state(true);  }
+              if( x[15] == 0x03 ) { id(b2500_device_wifi_ok_{{ device_id_start + loop.index - 1 }}).publish_state(true);  id(b2500_device_mqtt_ok_{{ device_id_start + loop.index - 1 }}).publish_state(true);  }
             }
             {%- endfor %}
 
@@ -2399,10 +2399,10 @@ script:
             if (ble_device_nr=={{ loop.index }}) { 
               //ESP_LOGD("POWER{{ loop.index }}_OUT", "old: %i, new: %i", power{{ loop.index }}_old,x[14]);
               if ( x[14] != power{{ loop.index }}_old ) {
-                if( x[14] == 0x00 ) { id(b2500_out1_active_{{ loop.index }}).turn_off(); id(b2500_out2_active_{{ loop.index }}).turn_off();}
-                if( x[14] == 0x01 ) { id(b2500_out1_active_{{ loop.index }}).turn_on();  id(b2500_out2_active_{{ loop.index }}).turn_off();}
-                if( x[14] == 0x02 ) { id(b2500_out1_active_{{ loop.index }}).turn_off(); id(b2500_out2_active_{{ loop.index }}).turn_on(); }
-                if( x[14] == 0x03 ) { id(b2500_out1_active_{{ loop.index }}).turn_on();  id(b2500_out2_active_{{ loop.index }}).turn_on(); }
+                if( x[14] == 0x00 ) { id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).turn_off(); id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).turn_off();}
+                if( x[14] == 0x01 ) { id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).turn_on();  id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).turn_off();}
+                if( x[14] == 0x02 ) { id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).turn_off(); id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).turn_on(); }
+                if( x[14] == 0x03 ) { id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).turn_on();  id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).turn_on(); }
                 power{{ loop.index }}_old = x[14];
               }
             }
@@ -2418,10 +2418,10 @@ script:
             */
             {%- for storage in storages %}
             if (ble_device_nr=={{ loop.index }}) {
-              if( x[16] == 0x00 ) { id(b2500_power1_active_{{ loop.index }}).publish_state(false);}
-              if( x[16] == 0x01 ) { id(b2500_power1_active_{{ loop.index }}).publish_state(true); }
-              if( x[17] == 0x00 ) { id(b2500_power2_active_{{ loop.index }}).publish_state(false);}
-              if( x[17] == 0x01 ) { id(b2500_power2_active_{{ loop.index }}).publish_state(true); }
+              if( x[16] == 0x00 ) { id(b2500_power1_active_{{ device_id_start + loop.index - 1 }}).publish_state(false);}
+              if( x[16] == 0x01 ) { id(b2500_power1_active_{{ device_id_start + loop.index - 1 }}).publish_state(true); }
+              if( x[17] == 0x00 ) { id(b2500_power2_active_{{ device_id_start + loop.index - 1 }}).publish_state(false);}
+              if( x[17] == 0x01 ) { id(b2500_power2_active_{{ device_id_start + loop.index - 1 }}).publish_state(true); }
             }
             {%- endfor %}
             // zusatzakku 1 und 2
@@ -2433,26 +2433,26 @@ script:
             */
             {%- for storage in storages %}
             if (ble_device_nr=={{ loop.index }}) {            
-              if( x[28] == 0x00 ) { id(b2500_extern1_connected_{{ loop.index }}).publish_state(false);}
-              if( x[28] == 0x01 ) { id(b2500_extern1_connected_{{ loop.index }}).publish_state(true); }
-              if( x[29] == 0x00 ) { id(b2500_extern2_connected_{{ loop.index }}).publish_state(false);}
-              if( x[29] == 0x01 ) { id(b2500_extern2_connected_{{ loop.index }}).publish_state(true); }
+              if( x[28] == 0x00 ) { id(b2500_extern1_connected_{{ device_id_start + loop.index - 1 }}).publish_state(false);}
+              if( x[28] == 0x01 ) { id(b2500_extern1_connected_{{ device_id_start + loop.index - 1 }}).publish_state(true); }
+              if( x[29] == 0x00 ) { id(b2500_extern2_connected_{{ device_id_start + loop.index - 1 }}).publish_state(false);}
+              if( x[29] == 0x01 ) { id(b2500_extern2_connected_{{ device_id_start + loop.index - 1 }}).publish_state(true); }
             }
             {%- endfor %}
 
             {%- for storage in storages %}
             if (ble_device_nr=={{ loop.index }}) { 
-              if( x[21] == 0x00 ) { id(b2500_device_scene_{{ loop.index }}).publish_state("Tag"); }
-              if( x[21] == 0x01 ) { id(b2500_device_scene_{{ loop.index }}).publish_state("Nacht"); }
-              if( x[21] == 0x02 ) { id(b2500_device_scene_{{ loop.index }}).publish_state("Morgens/Abends"); }
+              if( x[21] == 0x00 ) { id(b2500_device_scene_{{ device_id_start + loop.index - 1 }}).publish_state("Tag"); }
+              if( x[21] == 0x01 ) { id(b2500_device_scene_{{ device_id_start + loop.index - 1 }}).publish_state("Nacht"); }
+              if( x[21] == 0x02 ) { id(b2500_device_scene_{{ device_id_start + loop.index - 1 }}).publish_state("Morgens/Abends"); }
             }
             {%- endfor %}
             {%- for storage in storages %}
             if (ble_device_nr=={{ loop.index }}) { 
-              if( x[30] == 0x00 ) { id(b2500_device_region_{{ loop.index }}).publish_state("EU"); }
-              if( x[30] == 0x01 ) { id(b2500_device_region_{{ loop.index }}).publish_state("China"); }
-              if( x[30] == 0x02 ) { id(b2500_device_region_{{ loop.index }}).publish_state("non-EU"); }
-              if( x[30] == 0xff ) { id(b2500_device_region_{{ loop.index }}).publish_state("not SET"); }
+              if( x[30] == 0x00 ) { id(b2500_device_region_{{ device_id_start + loop.index - 1 }}).publish_state("EU"); }
+              if( x[30] == 0x01 ) { id(b2500_device_region_{{ device_id_start + loop.index - 1 }}).publish_state("China"); }
+              if( x[30] == 0x02 ) { id(b2500_device_region_{{ device_id_start + loop.index - 1 }}).publish_state("non-EU"); }
+              if( x[30] == 0xff ) { id(b2500_device_region_{{ device_id_start + loop.index - 1 }}).publish_state("not SET"); }
             }
             {%- endfor %}
 
@@ -2471,14 +2471,14 @@ script:
             {%- for storage in storages %}
             {%- if storage.version >= 2 %}
             if (ble_device_nr=={{ loop.index }}) { 
-              if ( id(b2500_pv1_transparent_{{ loop.index }}).state == true  && id(b2500_pv2_transparent_{{ loop.index }}).state == true ) { id(b2500_device_mode_{{ loop.index }}).publish_state("trans"); } 
+              if ( id(b2500_pv1_transparent_{{ device_id_start + loop.index - 1 }}).state == true  && id(b2500_pv2_transparent_{{ device_id_start + loop.index - 1 }}).state == true ) { id(b2500_device_mode_{{ device_id_start + loop.index - 1 }}).publish_state("trans"); } 
               else { 
-                if ( id(b2500_pv1_transparent_{{ loop.index }}).state == false && id(b2500_pv2_transparent_{{ loop.index }}).state == true ) { id(b2500_device_mode_{{ loop.index }}).publish_state("pt2"); } 
+                if ( id(b2500_pv1_transparent_{{ device_id_start + loop.index - 1 }}).state == false && id(b2500_pv2_transparent_{{ device_id_start + loop.index - 1 }}).state == true ) { id(b2500_device_mode_{{ device_id_start + loop.index - 1 }}).publish_state("pt2"); } 
                 else {
-                  if ( id(b2500_total_power_in_{{ loop.index }}).state == 0 && id(b2500_total_power_out_{{ loop.index }}).state == 0) { id(b2500_device_mode_{{ loop.index }}).publish_state("off"); }
-                  if ( id(b2500_total_power_in_{{ loop.index }}).state > 0  && id(b2500_total_power_out_{{ loop.index }}).state == 0) { id(b2500_device_mode_{{ loop.index }}).publish_state("charge"); }
-                  if ( id(b2500_total_power_in_{{ loop.index }}).state == 0 && id(b2500_total_power_out_{{ loop.index }}).state > 0)  { id(b2500_device_mode_{{ loop.index }}).publish_state("discharge"); }
-                  if ( id(b2500_total_power_in_{{ loop.index }}).state > 0  && id(b2500_total_power_out_{{ loop.index }}).state > 0)  { id(b2500_device_mode_{{ loop.index }}).publish_state("flow"); }
+                  if ( id(b2500_total_power_in_{{ device_id_start + loop.index - 1 }}).state == 0 && id(b2500_total_power_out_{{ device_id_start + loop.index - 1 }}).state == 0) { id(b2500_device_mode_{{ device_id_start + loop.index - 1 }}).publish_state("off"); }
+                  if ( id(b2500_total_power_in_{{ device_id_start + loop.index - 1 }}).state > 0  && id(b2500_total_power_out_{{ device_id_start + loop.index - 1 }}).state == 0) { id(b2500_device_mode_{{ device_id_start + loop.index - 1 }}).publish_state("charge"); }
+                  if ( id(b2500_total_power_in_{{ device_id_start + loop.index - 1 }}).state == 0 && id(b2500_total_power_out_{{ device_id_start + loop.index - 1 }}).state > 0)  { id(b2500_device_mode_{{ device_id_start + loop.index - 1 }}).publish_state("discharge"); }
+                  if ( id(b2500_total_power_in_{{ device_id_start + loop.index - 1 }}).state > 0  && id(b2500_total_power_out_{{ device_id_start + loop.index - 1 }}).state > 0)  { id(b2500_device_mode_{{ device_id_start + loop.index - 1 }}).publish_state("flow"); }
                 }
               }
             }
@@ -2517,7 +2517,7 @@ script:
             std::string sID(reinterpret_cast<char*>(vID));
             std::string sMac(reinterpret_cast<char*>(vMac));
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_type_{{ loop.index }}).publish_state(sType); id(b2500_device_id_{{ loop.index }}).publish_state(sID); id(b2500_device_ble_mac_{{ loop.index }}).publish_state(sMac); }
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_type_{{ device_id_start + loop.index - 1 }}).publish_state(sType); id(b2500_device_id_{{ device_id_start + loop.index - 1 }}).publish_state(sID); id(b2500_device_ble_mac_{{ device_id_start + loop.index - 1 }}).publish_state(sMac); }
             {%- endfor %}
           }
           // get wifi info - "admin mode ?!?" only
@@ -2533,7 +2533,7 @@ script:
             ESP_LOGD("deviceInfo", "%i: %s", data_len,vSSID);
             std::string sSSID(reinterpret_cast<char*>(vSSID));
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_wifi_ssid_{{ loop.index }}).publish_state(sSSID); }
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_wifi_ssid_{{ device_id_start + loop.index - 1 }}).publish_state(sSSID); }
             {%- endfor %}
 
             for (auto b : x) {
@@ -2555,7 +2555,7 @@ script:
             ESP_LOGI("Signal/SSID", "%i: %s", vSignal,vSSID);
             std::string sSSID(reinterpret_cast<char*>(vSSID));
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_wifi_ssid_{{ loop.index }}).publish_state(sSSID); }
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_wifi_ssid_{{ device_id_start + loop.index - 1 }}).publish_state(sSSID); }
             {%- endfor %}
           }          
           else if (x[3] == 0x23) {          
@@ -2570,7 +2570,7 @@ script:
             ESP_LOGI("FC41D FW", "%i: %s", data_len,vFC41D_FW);
             std::string sFC41D_FW(reinterpret_cast<char*>(vFC41D_FW));
             {%- for storage in storages %}
-            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_fc41d_fw_{{ loop.index }}).publish_state(sFC41D_FW); }
+            if (ble_device_nr=={{ loop.index }}) { id(b2500_device_fc41d_fw_{{ device_id_start + loop.index - 1 }}).publish_state(sFC41D_FW); }
             {%- endfor %}
           }
           else if (x[3] == 0x30) {
@@ -2600,7 +2600,7 @@ script:
             {%- if storage.version >= 2 %}
             if (ble_device_nr=={{ loop.index }}) {
               for (int i=0;i<21;i++) {
-                id(b2500_tmp_timers_{{ loop.index }})[i] = x[i + 5];
+                id(b2500_tmp_timers_{{ device_id_start + loop.index - 1 }})[i] = x[i + 5];
               }
             }
             {%- endif %}
@@ -2664,8 +2664,8 @@ script:
             {%- endfor %}
             {%- for storage in storages %}
             {%- if storage.version >= 2 %}
-            if (ble_device_nr=={{ loop.index }} && !id(b2500_timers_initialized_{{ loop.index }})) {
-              id(b2500_timers_initialized_{{ loop.index }}) = true;
+            if (ble_device_nr=={{ loop.index }} && !id(b2500_timers_initialized_{{ device_id_start + loop.index - 1 }})) {
+              id(b2500_timers_initialized_{{ device_id_start + loop.index - 1 }}) = true;
             }
             {%- endif %}
             {%- endfor %}
@@ -2674,11 +2674,11 @@ script:
             {%- for storage in storages %}
             {%- if storage.version >= 2 %}
             if (ble_device_nr=={{ loop.index }}) {
-              if (id(b2500_smartmeter_enabled_{{ loop.index }}).state != x[4]) { id(b2500_smartmeter_enabled_{{ loop.index }}).publish_state(x[4]); }
-              id(b2500_smartmeter_connected_{{ loop.index }}).publish_state(x[26]);
-              id(b2500_smartmeter_power_out_{{ loop.index }}).publish_state((x[28] << 8) | x[27]);
-              id(b2500_smartmeter_value_{{ loop.index }}).publish_state((x[30] << 8) | x[29]);
-              // id(b2500_smartmeter_rate_{{ loop.index }}).publish_state((x[32] << 8) | x[31]);
+              if (id(b2500_smartmeter_enabled_{{ device_id_start + loop.index - 1 }}).state != x[4]) { id(b2500_smartmeter_enabled_{{ device_id_start + loop.index - 1 }}).publish_state(x[4]); }
+              id(b2500_smartmeter_connected_{{ device_id_start + loop.index - 1 }}).publish_state(x[26]);
+              id(b2500_smartmeter_power_out_{{ device_id_start + loop.index - 1 }}).publish_state((x[28] << 8) | x[27]);
+              id(b2500_smartmeter_value_{{ device_id_start + loop.index - 1 }}).publish_state((x[30] << 8) | x[29]);
+              // id(b2500_smartmeter_rate_{{ device_id_start + loop.index - 1 }}).publish_state((x[32] << 8) | x[31]);
             }
             {%- endif %}
             {%- endfor %}
@@ -2750,7 +2750,7 @@ script:
         if (id(b2500_esp32_enforce_dod_enabled).state) {
           int dod_level = 0;
 {%- for storage in storages %}
-          if (ble_device_nr == {{ loop.index }}) { dod_level = id(b2500_battery_dod_{{ loop.index }}).state; }
+          if (ble_device_nr == {{ loop.index }}) { dod_level = id(b2500_battery_dod_{{ device_id_start + loop.index - 1 }}).state; }
 {%- endfor %}
           // test: works good  +1 for dod ... else 100 - dod_level
           int res = 101 - dod_level;
@@ -2759,12 +2759,12 @@ script:
 {%- for storage in storages %}
 {%- if storage.version == 1 %}
             if (ble_device_nr == {{ loop.index }}) {
-              if (id(b2500_out1_active_{{ loop.index }}).state || id(b2500_out2_active_{{ loop.index }}).state ) {
+              if (id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).state || id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).state ) {
                 //id(b2500_script_send_command).execute(ble_device_nr,0x0E,0x00);                
-                //id(b2500_out1_active_{{ loop.index }}).turn_off();
-                //id(b2500_out2_active_{{ loop.index }}).turn_off();
-                id(b2500_out1_active_{{ loop.index }}).publish_state(false);
-                id(b2500_out2_active_{{ loop.index }}).publish_state(false);
+                //id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).turn_off();
+                //id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).turn_off();
+                id(b2500_out1_active_{{ device_id_start + loop.index - 1 }}).publish_state(false);
+                id(b2500_out2_active_{{ device_id_start + loop.index - 1 }}).publish_state(false);
               }
             }
 {%- endif %}
