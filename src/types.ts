@@ -102,6 +102,7 @@ export const validLogLevels = ['DEBUG', 'INFO'] as const;
 export type LogLevel = (typeof validLogLevels)[number];
 
 export interface FormValues {
+  device_id_start: number;
   template_version: TemplateVersion;
   name: string;
   log_level: LogLevel;
