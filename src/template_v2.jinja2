@@ -383,7 +383,7 @@ datetime:
   {%- for _ in range(5) %}
     timer{{ loop.index }}_start:
       id: b2500_timer{{ loop.index }}_time_start_{{ storage_loop.index }}
-      name: "{{ sensor_prefix(storage_loop.index, storage) }} Timer {{ loop.index }} Start Time"
+      name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Timer {{ loop.index }} Start Time"
       device_id: b2500_device_{{ device_id_start + storage_loop.index - 1 }}
 {%- if mqtt.enabled %}
       state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/start"
@@ -391,7 +391,7 @@ datetime:
 {%- endif %}
     timer{{ loop.index }}_end:
       id: b2500_timer{{ loop.index }}_time_end_{{ storage_loop.index }}
-      name: "{{ sensor_prefix(storage_loop.index, storage) }} Timer {{ loop.index }} End Time"
+      name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Timer {{ loop.index }} End Time"
       device_id: b2500_device_{{ device_id_start + storage_loop.index - 1 }}
 {%- if mqtt.enabled %}
       state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/end"
@@ -430,7 +430,7 @@ number:
   {%- for _ in range(5) %}
     timer{{ loop.index }}_output_power:
       id: b2500_timer{{ loop.index }}_power_{{ storage_loop.index }}
-      name: "{{ sensor_prefix(storage_loop.index, storage) }} Timer {{ loop.index }} Output Power"
+      name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Timer {{ loop.index }} Output Power"
       device_id: b2500_device_{{ device_id_start + storage_loop.index - 1 }}
 {%- if mqtt.enabled %}
       state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/power"
@@ -505,7 +505,7 @@ switch:
 {%- for _ in range(2) %}
     out{{ loop.index }}:
       id: b2500_out{{ loop.index }}_active_{{ storage_loop.index }}
-      name: "{{ sensor_prefix(storage_loop.index, storage) }} Out {{ loop.index }} - Active"
+      name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Out {{ loop.index }} - Active"
       device_id: b2500_device_{{ device_id_start + storage_loop.index - 1 }}
 {%- if mqtt.enabled %}
       state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/power{{ loop.index }}/enabled"
@@ -516,7 +516,7 @@ switch:
 {%- for _ in range(5) %}
     timer{{ loop.index }}_enabled:
       id: b2500_timer{{ loop.index }}_enabled_{{ storage_loop.index }}
-      name: "{{ sensor_prefix(storage_loop.index, storage) }} Timer {{ loop.index }} Enabled"
+      name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Timer {{ loop.index }} Enabled"
       device_id: b2500_device_{{ device_id_start + storage_loop.index - 1 }}
 {%- if mqtt.enabled %}
       state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/enabled"
