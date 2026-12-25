@@ -4,6 +4,7 @@ import { templates } from '../templates';
 
 export const defaultFormValues: FormValues = {
   template_version: 'v2',
+  device_id_start: 1,
   name: 'b2500',
   friendly_name: 'B2500',
   poll_interval_seconds: 5,
@@ -157,6 +158,9 @@ export const getMaxBleDevices = (): number => 9;
 export const validateConfig = (config: FormValues) => {
   const template = templates[config.template_version];
   const errors = [];
+  if (!Number.isInteger(config.device_id_start) || config.device_id_start < 1) {
+    errors.push('Start Device ID must be a positive whole number');
+  }
   if (config.storages.length === 0) {
     errors.push('At least one storage is required');
   }
