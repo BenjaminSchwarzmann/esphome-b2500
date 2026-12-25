@@ -571,7 +571,7 @@ datetime:
   - platform: template
     id: b2500_timer{{ loop.index }}_time_start_{{ storage_loop.index }}
     type: time
-    name: "{{ sensor_prefix(storage_loop.index, storage) }} Timer {{ loop.index }} Start Time"
+    name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Timer {{ loop.index }} Start Time"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/start"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/start/set"
     optimistic: True
@@ -591,7 +591,7 @@ datetime:
   - platform: template
     id: b2500_timer{{ loop.index }}_time_end_{{ storage_loop.index }}
     type: time
-    name: "{{ sensor_prefix(storage_loop.index, storage) }} Timer {{ loop.index }} End Time"
+    name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Timer {{ loop.index }} End Time"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/end"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/end/set"
     optimistic: True
@@ -652,7 +652,7 @@ number:
   {%- for _ in range(3) %}
   - platform: template
     id: b2500_timer{{ loop.index }}_power_{{ storage_loop.index }}
-    name: "{{ sensor_prefix(storage_loop.index, storage) }} Timer {{ loop.index }} Output Power"
+    name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Timer {{ loop.index }} Output Power"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/power"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/power/set"
     optimistic: True
@@ -716,7 +716,7 @@ switch:
 {%- for _ in range(2) %}
   - platform: template
     id: b2500_out{{ loop.index }}_active_{{ storage_loop.index }}
-    name: "{{ sensor_prefix(storage_loop.index, storage) }} Out {{ loop.index }} - Active"
+    name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Out {{ loop.index }} - Active"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/power{{ loop.index }}/enabled"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/power{{ loop.index }}/enabled/set"
     optimistic: True
@@ -739,7 +739,7 @@ switch:
 {%- for _ in range(3) %}
   - platform: template
     id: b2500_timer{{ loop.index }}_enabled_{{ storage_loop.index }}
-    name: "{{ sensor_prefix(storage_loop.index, storage) }} Timer {{ loop.index }} Enabled"
+    name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Timer {{ loop.index }} Enabled"
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/enabled"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/timer/{{ loop.index }}/enabled/set"
     optimistic: True
@@ -1268,7 +1268,7 @@ sensor:
   {%- set storage_loop = loop %}
   {%- for _ in range(14) %}
   - platform: template
-    name: "{{ sensor_prefix(storage_loop.index, storage) }} Cell Voltage {{ loop.index }}"
+    name: "{{ sensor_prefix(storage_loop.index, storage, device_id_start) }} Cell Voltage {{ loop.index }}"
     id: b2500_device_cell_voltage_{{ device_id_start + loop.index - 1 }}_{{ storage_loop.index }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ storage_loop.index }}/battery/cells/{% if loop.index < 10 %}0{% endif %}{{ loop.index }}/voltage"
     unit_of_measurement: V
