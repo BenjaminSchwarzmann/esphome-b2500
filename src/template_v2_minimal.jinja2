@@ -51,7 +51,7 @@
             {%- endfor %}){% endmacro %}
 {%- macro yaml_string(value) %}{% set escaped_value = value | replace('\\', '\\\\') | replace('"', '\\"') %}{{ escaped_value }}{% endmacro %}
 {%- macro yaml_lambda_string(value) %}{% set escaped_value = yaml_string(value) | replace('#', '\\#') %}{{ escaped_value }}{% endmacro %}
-{%- macro sensor_prefix(loopindex, storage) %}{%- if use_legacy_entity_names %}B2500 - {{ device_id_start + loopindex - 1 }} - {{ yaml_string(storage.name) }}:{% endif %}{% endmacro %}
+{%- macro sensor_prefix(loopindex, storage, start_id) %}{%- if use_legacy_entity_names %}B2500 - {{ start_id + loopindex - 1 }} - {{ yaml_string(storage.name) }}:{% endif %}{% endmacro %}
 {%- set hasV1 = false %}
 {%- set hasV2 = false %}
 {%- for storage in storages %}
@@ -511,18 +511,18 @@ button:
     generation: {{ storage.version }}
     reboot:
       id: b2500_button_reboot_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} Reboot B2500"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Reboot B2500"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/reboot/set"
     factory_reset:
       id: b2500_button_factory_reset_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} Reset to Factory Settings"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Reset to Factory Settings"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/factory_settings/set"
       disabled_by_default: True
     hardware_reset:
       id: b2500_button_hardware_reset_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} Hardware Reset"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Hardware Reset"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/hardware_reset/set"
       disabled_by_default: True
@@ -530,7 +530,7 @@ button:
 {%- if enable_reset_mqtt %}
   - platform: template
     id: b2500_button_reset_mqtt_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Reset MQTT"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Reset MQTT"
     device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/mqtt/reset"
     disabled_by_default: True
@@ -585,7 +585,7 @@ switch:
   - platform: ble_client
     ble_client_id: b2500_ble_client_{{ device_id_start + loop.index - 1 }}
     id: b2500_bluetooth_enabled_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Bluetooth Enabled"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Bluetooth Enabled"
     device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/bluetooth/enabled"
     command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/bluetooth/enabled/set"
@@ -596,13 +596,13 @@ switch:
     generation: {{ storage.version }}
     adaptive_mode:
       id: b2500_smartmeter_enabled_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} SmartMeter Enabled"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} SmartMeter Enabled"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/enabled"
       command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/smartmeter/enabled/set"
     surplus_feed_in:
       id: b2500_surplus_feed_in_enabled_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} Surplus Feed-in Enabled"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Surplus Feed-in Enabled"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/surplus_feed_in"
       command_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/surplus_feed_in/set"
@@ -623,7 +623,7 @@ binary_sensor:
 {%- for storage in storages %}
   - platform: template
     id: b2500_device_ble_ok_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} BLE Connected"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} BLE Connected"
     device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/device/ble_ok"
     icon: mdi:bluetooth
@@ -712,7 +712,7 @@ sensor:
     publish_unchanged_sensor_values: {% if publish_unchanged_sensor_values %}True{% else %}False{% endif %}
     in1_power:
       id: b2500_in1_power_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} In 1 - Power"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} In 1 - Power"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       device_class: power
       icon: mdi:solar-power
@@ -720,7 +720,7 @@ sensor:
       internal: true
     in2_power:
       id: b2500_in2_power_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} In 2 - Power"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} In 2 - Power"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       device_class: power
       icon: mdi:solar-power
@@ -728,35 +728,35 @@ sensor:
       internal: true
     in_total_power:
       id: b2500_total_power_in_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} Total Power In"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Total Power In"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       device_class: power
       retain: false
       internal: true
     out1_power:
       id: b2500_out1_power_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} Out 1 - Power"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Out 1 - Power"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       device_class: power
       retain: false
       internal: true
     out2_power:
       id: b2500_out2_power_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} Out 2 - Power"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Out 2 - Power"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       device_class: power
       retain: false
       internal: true
     out_total_power:
       id: b2500_total_power_out_{{ device_id_start + loop.index - 1 }}
-      name: "{{ sensor_prefix(loop.index, storage) }} Total Power Out"
+      name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Total Power Out"
       device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
       device_class: power
       retain: false
       internal: true
   - platform: total_daily_energy
     id: b2500_total_daily_energy_in_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Total Daily Energy In"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Total Daily Energy In"
     device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/pv/energy"
     power_id: b2500_total_power_in_{{ device_id_start + loop.index - 1 }}
@@ -774,7 +774,7 @@ sensor:
     {%- endif %}
   - platform: total_daily_energy
     id: b2500_total_daily_energy_out_{{ device_id_start + loop.index - 1 }}
-    name: "{{ sensor_prefix(loop.index, storage) }} Total Daily Energy Out"
+    name: "{{ sensor_prefix(loop.index, storage, device_id_start) }} Total Daily Energy Out"
     device_id: b2500_device_{{ device_id_start + loop.index - 1 }}
     state_topic: "{{ yaml_string(mqtt_topic) }}/{{ loop.index }}/power/energy"
     power_id: b2500_total_power_out_{{ device_id_start + loop.index - 1 }}
